@@ -1,0 +1,1396 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: SkynetOps AI Command Center API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: dashboard
+    description: Dashboard summary and metrics
+  - name: services
+    description: Microservice management
+  - name: incidents
+    description: Incident management
+  - name: alerts
+    description: Alert center
+  - name: logs
+    description: Log analytics
+  - name: kubernetes
+    description: Kubernetes control center
+  - name: deployments
+    description: Deployment management
+  - name: forecasting
+    description: AI forecasting
+  - name: executive
+    description: Executive dashboard
+  - name: servicenow
+    description: ServiceNow tickets
+  - name: copilot
+    description: AI Copilot
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary metrics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/metrics:
+    get:
+      operationId: getDashboardMetrics
+      tags: [dashboard]
+      summary: Get real-time metrics timeseries
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [15m, 30m, 1h, 6h, 24h]
+            default: 1h
+      responses:
+        "200":
+          description: Metrics timeseries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricsTimeseries"
+
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List all microservices
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+
+  /services/{id}:
+    get:
+      operationId: getService
+      tags: [services]
+      summary: Get service details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Service detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+
+  /services/{id}/metrics:
+    get:
+      operationId: getServiceMetrics
+      tags: [services]
+      summary: Get metrics for a specific service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Service metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceMetrics"
+
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List all incidents
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [P1, P2, P3, P4]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, investigating, resolved, closed]
+        - name: service
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Create a new incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentInput"
+      responses:
+        "201":
+          description: Incident created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    get:
+      operationId: getIncident
+      tags: [incidents]
+      summary: Get incident details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incident detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+    patch:
+      operationId: updateIncident
+      tags: [incidents]
+      summary: Update incident status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentUpdate"
+      responses:
+        "200":
+          description: Incident updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}/rca:
+    get:
+      operationId: getIncidentRca
+      tags: [incidents]
+      summary: Get AI root cause analysis for an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Root cause analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RootCauseAnalysis"
+
+  /incidents/summary:
+    get:
+      operationId: getIncidentSummary
+      tags: [incidents]
+      summary: Get incident summary counts by severity and status
+      responses:
+        "200":
+          description: Incident summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentSummary"
+
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List all alerts
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [critical, warning, info]
+        - name: acknowledged
+          in: query
+          schema:
+            type: boolean
+        - name: service
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+
+  /alerts/{id}/acknowledge:
+    post:
+      operationId: acknowledgeAlert
+      tags: [alerts]
+      summary: Acknowledge an alert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Alert acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /logs:
+    get:
+      operationId: listLogs
+      tags: [logs]
+      summary: Search and filter logs
+      parameters:
+        - name: query
+          in: query
+          schema:
+            type: string
+        - name: service
+          in: query
+          schema:
+            type: string
+        - name: namespace
+          in: query
+          schema:
+            type: string
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [error, warning, info, debug]
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [error, warning, audit, k8s_event]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LogEntry"
+
+  /logs/{id}/analysis:
+    get:
+      operationId: getLogAnalysis
+      tags: [logs]
+      summary: Get AI analysis for a log entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Log analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogAnalysis"
+
+  /kubernetes/nodes:
+    get:
+      operationId: listNodes
+      tags: [kubernetes]
+      summary: List Kubernetes nodes
+      responses:
+        "200":
+          description: List of nodes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KubernetesNode"
+
+  /kubernetes/pods:
+    get:
+      operationId: listPods
+      tags: [kubernetes]
+      summary: List Kubernetes pods
+      parameters:
+        - name: namespace
+          in: query
+          schema:
+            type: string
+        - name: service
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of pods
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KubernetesPod"
+
+  /kubernetes/deployments:
+    get:
+      operationId: listDeployments
+      tags: [kubernetes]
+      summary: List Kubernetes deployments
+      responses:
+        "200":
+          description: List of deployments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KubernetesDeployment"
+
+  /kubernetes/deployments/{name}/restart:
+    post:
+      operationId: restartDeployment
+      tags: [kubernetes]
+      summary: Restart a deployment (requires approval)
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KubernetesActionInput"
+      responses:
+        "200":
+          description: Restart queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KubernetesActionResult"
+
+  /kubernetes/deployments/{name}/scale:
+    post:
+      operationId: scaleDeployment
+      tags: [kubernetes]
+      summary: Scale a deployment
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScaleInput"
+      responses:
+        "200":
+          description: Scaled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KubernetesActionResult"
+
+  /kubernetes/pods/{name}/delete:
+    post:
+      operationId: deletePod
+      tags: [kubernetes]
+      summary: Delete a pod
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KubernetesActionInput"
+      responses:
+        "200":
+          description: Pod deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KubernetesActionResult"
+
+  /kubernetes/summary:
+    get:
+      operationId: getKubernetesSummary
+      tags: [kubernetes]
+      summary: Get Kubernetes cluster summary
+      responses:
+        "200":
+          description: Kubernetes cluster summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KubernetesSummary"
+
+  /deployments:
+    get:
+      operationId: listRecentDeployments
+      tags: [deployments]
+      summary: List recent deployments with code diff info
+      responses:
+        "200":
+          description: Deployment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deployment"
+
+  /deployments/{id}/defects:
+    get:
+      operationId: getDeploymentDefects
+      tags: [deployments]
+      summary: Get AI-detected code defects for a deployment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Code defects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CodeDefect"
+
+  /digital-twin:
+    get:
+      operationId: getDigitalTwin
+      tags: [dashboard]
+      summary: Get service dependency graph for digital twin
+      responses:
+        "200":
+          description: Service dependency graph
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DigitalTwin"
+
+  /forecasting:
+    get:
+      operationId: getForecasting
+      tags: [forecasting]
+      summary: Get AI forecasting predictions
+      responses:
+        "200":
+          description: Forecast data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ForecastItem"
+
+  /executive/summary:
+    get:
+      operationId: getExecutiveSummary
+      tags: [executive]
+      summary: Get executive dashboard summary
+      responses:
+        "200":
+          description: Executive summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutiveSummary"
+
+  /executive/trends:
+    get:
+      operationId: getExecutiveTrends
+      tags: [executive]
+      summary: Get executive trend data
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+            default: 30d
+      responses:
+        "200":
+          description: Executive trends
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutiveTrends"
+
+  /servicenow/tickets:
+    get:
+      operationId: listTickets
+      tags: [servicenow]
+      summary: List ServiceNow tickets
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, assigned, resolved]
+      responses:
+        "200":
+          description: List of tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+    post:
+      operationId: createTicket
+      tags: [servicenow]
+      summary: Create ServiceNow ticket from incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketInput"
+      responses:
+        "201":
+          description: Ticket created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+
+  /copilot/chat:
+    post:
+      operationId: copilotChat
+      tags: [copilot]
+      summary: Send a message to the AI Copilot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopilotMessage"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CopilotResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    DashboardSummary:
+      type: object
+      required:
+        - totalServices
+        - healthyServices
+        - criticalAlerts
+        - openIncidents
+        - activeDeployments
+        - mttr
+        - slaCompliance
+        - errorRate
+        - availability
+      properties:
+        totalServices:
+          type: integer
+        healthyServices:
+          type: integer
+        criticalAlerts:
+          type: integer
+        openIncidents:
+          type: integer
+        activeDeployments:
+          type: integer
+        mttr:
+          type: number
+          description: Mean time to recovery in minutes
+        slaCompliance:
+          type: number
+          description: SLA compliance percentage
+        errorRate:
+          type: number
+          description: Error rate percentage
+        availability:
+          type: number
+          description: Availability percentage
+
+    MetricPoint:
+      type: object
+      required: [timestamp, value]
+      properties:
+        timestamp:
+          type: string
+        value:
+          type: number
+
+    MetricsTimeseries:
+      type: object
+      required: [cpu, memory, disk, network, http4xx, http5xx, responseTime, requestVolume]
+      properties:
+        cpu:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        memory:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        disk:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        network:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        http4xx:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        http5xx:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        responseTime:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        requestVolume:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+
+    Service:
+      type: object
+      required: [id, name, status, cpu, memory, availability, errorRate, restartCount, version, deploymentRevision, namespace, type]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+          enum: [healthy, degraded, critical, unknown]
+        cpu:
+          type: number
+          description: CPU usage percentage
+        memory:
+          type: number
+          description: Memory usage percentage
+        availability:
+          type: number
+          description: Availability percentage
+        errorRate:
+          type: number
+        restartCount:
+          type: integer
+        version:
+          type: string
+        deploymentRevision:
+          type: integer
+        namespace:
+          type: string
+        type:
+          type: string
+          description: Service type (app, database, messaging)
+        lastDeployedAt:
+          type: ["string", "null"]
+        replicas:
+          type: integer
+        desiredReplicas:
+          type: integer
+
+    ServiceMetrics:
+      type: object
+      required: [serviceId, cpu, memory, requestRate, errorRate, responseTime]
+      properties:
+        serviceId:
+          type: integer
+        cpu:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        memory:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        requestRate:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        errorRate:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        responseTime:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+
+    Incident:
+      type: object
+      required: [id, incidentId, severity, service, status, rootCause, businessImpact, userImpact, confidenceScore, recoveryEta, blastRadius, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        incidentId:
+          type: string
+          description: Human-readable ID like INC0010047
+        severity:
+          type: string
+          enum: [P1, P2, P3, P4]
+        service:
+          type: string
+        status:
+          type: string
+          enum: [open, investigating, resolved, closed]
+        rootCause:
+          type: string
+        businessImpact:
+          type: string
+        userImpact:
+          type: string
+        confidenceScore:
+          type: number
+          description: AI confidence score 0-100
+        recoveryEta:
+          type: ["string", "null"]
+          description: ISO timestamp of estimated recovery
+        blastRadius:
+          type: string
+          description: Scope of impact
+        assignee:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    IncidentInput:
+      type: object
+      required: [severity, service, rootCause, businessImpact, userImpact, blastRadius]
+      properties:
+        severity:
+          type: string
+          enum: [P1, P2, P3, P4]
+        service:
+          type: string
+        rootCause:
+          type: string
+        businessImpact:
+          type: string
+        userImpact:
+          type: string
+        blastRadius:
+          type: string
+        assignee:
+          type: string
+
+    IncidentUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, investigating, resolved, closed]
+        assignee:
+          type: string
+        rootCause:
+          type: string
+        recoveryEta:
+          type: string
+
+    IncidentSummary:
+      type: object
+      required: [total, byStatus, bySeverity]
+      properties:
+        total:
+          type: integer
+        byStatus:
+          type: object
+          properties:
+            open:
+              type: integer
+            investigating:
+              type: integer
+            resolved:
+              type: integer
+            closed:
+              type: integer
+          required: [open, investigating, resolved, closed]
+        bySeverity:
+          type: object
+          properties:
+            P1:
+              type: integer
+            P2:
+              type: integer
+            P3:
+              type: integer
+            P4:
+              type: integer
+          required: [P1, P2, P3, P4]
+
+    RootCauseAnalysis:
+      type: object
+      required: [incidentId, summary, rootCause, investigationFindings, evidence, businessImpact, userImpact, remediationSteps, preventiveActions]
+      properties:
+        incidentId:
+          type: string
+        summary:
+          type: string
+        rootCause:
+          type: string
+        investigationFindings:
+          type: array
+          items:
+            type: string
+        evidence:
+          type: array
+          items:
+            type: string
+        businessImpact:
+          type: string
+        userImpact:
+          type: string
+        remediationSteps:
+          type: array
+          items:
+            type: string
+        preventiveActions:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+
+    Alert:
+      type: object
+      required: [id, service, severity, alertTime, correlationId, metric, currentValue, threshold, acknowledged, createdAt]
+      properties:
+        id:
+          type: integer
+        service:
+          type: string
+        severity:
+          type: string
+          enum: [critical, warning, info]
+        alertTime:
+          type: string
+        correlationId:
+          type: string
+        metric:
+          type: string
+        currentValue:
+          type: number
+        threshold:
+          type: number
+        unit:
+          type: string
+        acknowledged:
+          type: boolean
+        acknowledgedAt:
+          type: ["string", "null"]
+        acknowledgedBy:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    LogEntry:
+      type: object
+      required: [id, timestamp, service, namespace, severity, type, message]
+      properties:
+        id:
+          type: integer
+        timestamp:
+          type: string
+        service:
+          type: string
+        namespace:
+          type: string
+        severity:
+          type: string
+          enum: [error, warning, info, debug]
+        type:
+          type: string
+          enum: [error, warning, audit, k8s_event]
+        message:
+          type: string
+        traceId:
+          type: ["string", "null"]
+        podName:
+          type: ["string", "null"]
+
+    LogAnalysis:
+      type: object
+      required: [logId, probableRootCause, confidence, suggestedFix, relatedLogs]
+      properties:
+        logId:
+          type: integer
+        probableRootCause:
+          type: string
+        confidence:
+          type: number
+        suggestedFix:
+          type: string
+        relatedLogs:
+          type: array
+          items:
+            type: string
+
+    KubernetesNode:
+      type: object
+      required: [name, status, roles, cpu, memory, pods, age, version, os]
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [Ready, NotReady, Unknown]
+        roles:
+          type: array
+          items:
+            type: string
+        cpu:
+          type: number
+        memory:
+          type: number
+        pods:
+          type: integer
+        age:
+          type: string
+        version:
+          type: string
+        os:
+          type: string
+        internalIp:
+          type: string
+
+    KubernetesPod:
+      type: object
+      required: [name, namespace, status, ready, restarts, age, node, service, cpu, memory]
+      properties:
+        name:
+          type: string
+        namespace:
+          type: string
+        status:
+          type: string
+          enum: [Running, Pending, Failed, Terminating, CrashLoopBackOff]
+        ready:
+          type: string
+          description: e.g. "2/2"
+        restarts:
+          type: integer
+        age:
+          type: string
+        node:
+          type: string
+        service:
+          type: string
+        cpu:
+          type: string
+        memory:
+          type: string
+
+    KubernetesDeployment:
+      type: object
+      required: [name, namespace, ready, upToDate, available, age, service, image, revision]
+      properties:
+        name:
+          type: string
+        namespace:
+          type: string
+        ready:
+          type: string
+        upToDate:
+          type: integer
+        available:
+          type: integer
+        age:
+          type: string
+        service:
+          type: string
+        image:
+          type: string
+        revision:
+          type: integer
+
+    KubernetesSummary:
+      type: object
+      required: [totalNodes, readyNodes, totalPods, runningPods, totalDeployments, healthyDeployments]
+      properties:
+        totalNodes:
+          type: integer
+        readyNodes:
+          type: integer
+        totalPods:
+          type: integer
+        runningPods:
+          type: integer
+        totalDeployments:
+          type: integer
+        healthyDeployments:
+          type: integer
+        totalServices:
+          type: integer
+        totalIngresses:
+          type: integer
+
+    KubernetesActionInput:
+      type: object
+      required: [approved, reason]
+      properties:
+        approved:
+          type: boolean
+        reason:
+          type: string
+
+    ScaleInput:
+      type: object
+      required: [replicas, approved, reason]
+      properties:
+        replicas:
+          type: integer
+        approved:
+          type: boolean
+        reason:
+          type: string
+
+    KubernetesActionResult:
+      type: object
+      required: [success, message, actionId]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        actionId:
+          type: string
+
+    Deployment:
+      type: object
+      required: [id, service, version, status, commitHash, commitMessage, author, changedFiles, deployedAt, environment]
+      properties:
+        id:
+          type: integer
+        service:
+          type: string
+        version:
+          type: string
+        status:
+          type: string
+          enum: [success, failed, in_progress, rolled_back]
+        commitHash:
+          type: string
+        commitMessage:
+          type: string
+        author:
+          type: string
+        changedFiles:
+          type: array
+          items:
+            type: string
+        deployedAt:
+          type: string
+        environment:
+          type: string
+          enum: [production, staging, development]
+
+    CodeDefect:
+      type: object
+      required: [id, deploymentId, file, line, description, severity, currentCode, suggestedCode, confidence]
+      properties:
+        id:
+          type: integer
+        deploymentId:
+          type: integer
+        file:
+          type: string
+        line:
+          type: integer
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        currentCode:
+          type: string
+        suggestedCode:
+          type: string
+        confidence:
+          type: number
+        category:
+          type: string
+
+    ServiceDependency:
+      type: object
+      required: [from, to, healthScore, latency, cascadeRisk]
+      properties:
+        from:
+          type: string
+        to:
+          type: string
+        healthScore:
+          type: number
+        latency:
+          type: number
+        cascadeRisk:
+          type: string
+          enum: [low, medium, high, critical]
+
+    DigitalTwin:
+      type: object
+      required: [nodes, edges]
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/DigitalTwinNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceDependency"
+
+    DigitalTwinNode:
+      type: object
+      required: [name, status, healthScore, dependencyImpact]
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [healthy, degraded, critical, unknown]
+        healthScore:
+          type: number
+        dependencyImpact:
+          type: string
+
+    ForecastItem:
+      type: object
+      required: [service, metric, current, forecast15m, forecast30m, forecast60m, confidence, trend, risk]
+      properties:
+        service:
+          type: string
+        metric:
+          type: string
+          enum: [cpu, memory, disk, failure_probability]
+        current:
+          type: number
+        forecast15m:
+          type: number
+        forecast30m:
+          type: number
+        forecast60m:
+          type: number
+        confidence:
+          type: number
+        trend:
+          type: string
+          enum: [rising, falling, stable]
+        risk:
+          type: string
+          enum: [low, medium, high, critical]
+
+    ExecutiveSummary:
+      type: object
+      required: [sla, mttr, riskIndex, costOptimizationSavings, totalIncidents, resolvedIncidents, availability, errorBudget]
+      properties:
+        sla:
+          type: number
+        mttr:
+          type: number
+        riskIndex:
+          type: number
+        costOptimizationSavings:
+          type: number
+        totalIncidents:
+          type: integer
+        resolvedIncidents:
+          type: integer
+        availability:
+          type: number
+        errorBudget:
+          type: number
+
+    ExecutiveTrends:
+      type: object
+      required: [incidentTrend, availabilityTrend, mttrTrend]
+      properties:
+        incidentTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        availabilityTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+        mttrTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricPoint"
+
+    Ticket:
+      type: object
+      required: [id, ticketId, title, description, status, priority, assignee, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        ticketId:
+          type: string
+          description: e.g. INC0010050
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [open, assigned, resolved]
+        priority:
+          type: string
+          enum: [P1, P2, P3, P4]
+        assignee:
+          type: ["string", "null"]
+        relatedIncidentId:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    TicketInput:
+      type: object
+      required: [title, description, priority]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [P1, P2, P3, P4]
+        assignee:
+          type: string
+        relatedIncidentId:
+          type: string
+
+    CopilotMessage:
+      type: object
+      required: [message, sessionId]
+      properties:
+        message:
+          type: string
+        sessionId:
+          type: string
+        context:
+          type: ["string", "null"]
+
+    CopilotResponse:
+      type: object
+      required: [message, sessionId, actions]
+      properties:
+        message:
+          type: string
+        sessionId:
+          type: string
+        actions:
+          type: array
+          items:
+            type: object
+            required: [type, label]
+            properties:
+              type:
+                type: string
+              label:
+                type: string
+              data:
+                type: ["string", "null"]

@@ -1,0 +1,233 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root, .dark {
+  color-scheme: dark;
+  --button-outline: rgba(255,255,255, .10);
+  --badge-outline: rgba(255,255,255, .05);
+
+  --opaque-button-border-intensity: 9;
+
+  --elevate-1: rgba(255,255,255, .04);
+  --elevate-2: rgba(255,255,255, .09);
+
+  /* Deep dark space station background */
+  --background: 230 40% 4%;
+  --foreground: 210 40% 98%;
+
+  /* Glassmorphism borders */
+  --border: 230 30% 15%;
+
+  /* Glassy panels */
+  --card: 230 40% 7%;
+  --card-foreground: 210 40% 98%;
+  --card-border: 230 30% 15%;
+
+  --sidebar: 230 40% 5%;
+  --sidebar-foreground: 210 40% 90%;
+  --sidebar-border: 230 30% 15%;
+  --sidebar-primary: 190 90% 55%;
+  --sidebar-primary-foreground: 230 40% 4%;
+  --sidebar-accent: 230 40% 12%;
+  --sidebar-accent-foreground: 190 90% 55%;
+  --sidebar-ring: 190 90% 55%;
+
+  --popover: 230 40% 7%;
+  --popover-foreground: 210 40% 98%;
+  --popover-border: 230 30% 15%;
+
+  /* Electric blue neon */
+  --primary: 190 90% 55%;
+  --primary-foreground: 230 40% 4%;
+
+  /* Subtle purple/blue secondary */
+  --secondary: 240 60% 25%;
+  --secondary-foreground: 210 40% 98%;
+
+  --muted: 230 30% 12%;
+  --muted-foreground: 210 20% 65%;
+
+  --accent: 230 40% 15%;
+  --accent-foreground: 190 90% 55%;
+
+  --destructive: 350 80% 55%;
+  --destructive-foreground: 0 0% 100%;
+
+  --input: 230 30% 15%;
+  --ring: 190 90% 55%;
+
+  /* Data viz colors */
+  --chart-1: 190 90% 55%; /* Electric Blue */
+  --chart-2: 320 80% 60%; /* Neon Pink */
+  --chart-3: 150 80% 50%; /* Toxic Green */
+  --chart-4: 45 90% 55%;  /* Warning Yellow */
+  --chart-5: 280 80% 60%; /* Deep Purple */
+
+  --app-font-sans: 'Inter', sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  
+  --radius: 0.25rem; /* Sharp, precise corners */
+  
+  --shadow-2xs: 0px 0px 4px 0px hsl(190 90% 55% / 0.1);
+  --shadow-xs: 0px 0px 8px 0px hsl(190 90% 55% / 0.15);
+  --shadow-sm: 0px 0px 12px 0px hsl(190 90% 55% / 0.2);
+  --shadow: 0px 0px 16px 0px hsl(190 90% 55% / 0.25);
+  --shadow-md: 0px 0px 24px 0px hsl(190 90% 55% / 0.3);
+  --shadow-lg: 0px 0px 32px 0px hsl(190 90% 55% / 0.4);
+  --shadow-xl: 0px 0px 48px 0px hsl(190 90% 55% / 0.5);
+  --shadow-2xl: 0px 0px 64px 0px hsl(190 90% 55% / 0.6);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  @apply bg-card/60 backdrop-blur-md border border-white/10;
+}
+
+/* Neon glow utility */
+.neon-glow {
+  text-shadow: 0 0 10px hsl(var(--primary) / 0.5), 0 0 20px hsl(var(--primary) / 0.3);
+}
+
+.neon-border {
+  box-shadow: 0 0 10px hsl(var(--primary) / 0.3), inset 0 0 10px hsl(var(--primary) / 0.3);
+  @apply border-primary/50;
+}
+
+.neon-text-critical {
+  text-shadow: 0 0 10px hsl(var(--destructive) / 0.5);
+  @apply text-destructive;
+}
+
+.neon-text-warning {
+  text-shadow: 0 0 10px hsl(45 90% 55% / 0.5);
+  color: hsl(45 90% 55%);
+}
+
+.neon-text-success {
+  text-shadow: 0 0 10px hsl(150 80% 50% / 0.5);
+  color: hsl(150 80% 50%);
+}
+
+/* Pulsing dot */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    box-shadow: 0 0 0 0 rgba(var(--pulse-color), 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(var(--pulse-color), 0);
+  }
+  100% {
+    transform: scale(0.8);
+    box-shadow: 0 0 0 0 rgba(var(--pulse-color), 0);
+  }
+}
+
+.status-dot {
+  @apply w-2 h-2 rounded-full;
+  animation: pulse-ring 2s infinite;
+}
+
+.status-dot.healthy {
+  @apply bg-[#10b981];
+  --pulse-color: 16, 185, 129;
+}
+
+.status-dot.degraded {
+  @apply bg-[#f59e0b];
+  --pulse-color: 245, 158, 11;
+}
+
+.status-dot.critical {
+  @apply bg-[#ef4444];
+  --pulse-color: 239, 68, 68;
+}
+
+.status-dot.unknown {
+  @apply bg-muted-foreground;
+  --pulse-color: 156, 163, 175;
+}
+
+/* Background grid for dashboard */
+.bg-grid {
+  background-size: 40px 40px;
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+}
